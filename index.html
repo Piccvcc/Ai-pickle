@@ -253,7 +253,8 @@
             </h1>
             <p class="text-slate-400 text-sm mt-2 leading-relaxed">
                 수험생 16명이 시험을 치르고 있습니다. 그중 몇 명은 <strong class="text-cyan-300">AI 스마트 안경</strong>으로 외부 답안을 받고 있습니다.
-                겉보기에는 평범한 안경과 똑같습니다. <strong class="text-slate-200">가까이 다가가 정밀 스캔으로 미세한 단서를 찾아내세요.</strong>
+                겉보기에는 평범한 안경과 똑같습니다. <strong class="text-slate-200">가까이 다가가 정밀 스캔으로 미세한 단서를 찾아내세요.</strong><br>
+                의심되는 수험생을 <strong class="text-slate-200">1.8~2.5초 이상 응시</strong>하거나 정밀 줌으로 들여다보면, 찔린 수험생은 고개를 숙이거나 시선을 피합니다.
             </p>
         </div>
 
@@ -288,14 +289,17 @@
                     <button data-diff="easy" class="diff-btn p-3 rounded-xl border border-slate-700 bg-slate-800/50 hover:border-cyan-500/50 text-left transition">
                         <div class="font-bold text-sm text-emerald-400">초급 (견습)</div>
                         <div class="text-[11px] text-slate-400 mt-0.5">용의자 3명 · 150초</div>
+                        <div class="text-[10px] text-emerald-300/80 mt-1 leading-tight">☀️ 맑은 오전 · 주광</div>
                     </button>
                     <button data-diff="normal" class="diff-btn is-active p-3 rounded-xl border-2 border-cyan-500 bg-cyan-950/30 text-left transition">
                         <div class="font-bold text-sm text-cyan-400">중급 (정식)</div>
                         <div class="text-[11px] text-slate-300 mt-0.5">용의자 5명 · 120초</div>
+                        <div class="text-[10px] text-amber-300/80 mt-1 leading-tight">🌇 노을 진 오후 · 석양</div>
                     </button>
                     <button data-diff="hard" class="diff-btn p-3 rounded-xl border border-slate-700 bg-slate-800/50 hover:border-cyan-500/50 text-left transition">
                         <div class="font-bold text-sm text-rose-400">고급 (수석)</div>
                         <div class="text-[11px] text-slate-400 mt-0.5">용의자 7명 · 100초</div>
+                        <div class="text-[10px] text-indigo-300/80 mt-1 leading-tight">🌙 어두운 야간 · 형광등</div>
                     </button>
                 </div>
             </div>
@@ -760,6 +764,182 @@
         hard:   { cheaters: 7, time: 100, label: '고급' }
     };
 
+    /* ------------------------------------------------------------
+       난이도별 시험장 환경 프리셋
+       - easy   : 맑은 오전 · 하늘색 창밖 · 화사한 주광 · 밝은 햇살
+       - normal : 늦은 오후 노을 · 주황빛 하늘과 안개 · 창문으로 드는 석양 방향광
+       - hard   : 어두운 밤 · 남색 밤하늘 · 차갑고 대비 강한 천장 형광등
+       ============================================================ */
+    const ENV_PRESETS = {
+        easy: {
+            key: 'easy',
+            label: '맑은 오전 시험장',
+            skyMode: 'morning',
+            buildingMode: 'day',
+            background: 0xd8ecfb,
+            fog: { color: 0xd6e9f7, near: 18, far: 46 },
+            hemi: { sky: 0xffffff, ground: 0xdbe8f4, intensity: 0.95 },
+            dir: { color: 0xfff6e2, intensity: 0.92, pos: [-9.5, 12, -5] },
+            fill: { color: 0xdbeafe, intensity: 0.28 },
+            lamp: { color: 0xfff7e8, intensity: 0.12 },
+            panel: { color: 0xffffff, glow: 0xfffdf2, glowOpacity: 0.16 },
+            glass: { color: 0xd9f0ff, opacity: 0.22 },
+            tints: { wall: [1, 1, 1], wainscot: [1, 1, 1], floor: [1, 1, 1], ceiling: [1, 1, 1] },
+            outside: { grass: [1.02, 1.04, 0.98], track: [1.02, 1.02, 1.0], building: [1.02, 1.03, 1.04], tree: [1.0, 1.03, 0.98] },
+            windowGlow: { color: 0xfff4d6, opacity: 0.14 },
+            floorPatch: { color: 0xfff3d8, opacity: 0.16 }
+        },
+        normal: {
+            key: 'normal',
+            label: '노을 진 오후 시험장',
+            skyMode: 'sunset',
+            buildingMode: 'sunset',
+            background: 0xe9a96d,
+            fog: { color: 0xedb887, near: 11, far: 32 },
+            hemi: { sky: 0xffd7ad, ground: 0x8a6a58, intensity: 0.66 },
+            dir: { color: 0xffa257, intensity: 1.15, pos: [-11.5, 3.4, 2.4] },
+            fill: { color: 0xffcf9e, intensity: 0.18 },
+            lamp: { color: 0xffd2a1, intensity: 0.30 },
+            panel: { color: 0xffe6c7, glow: 0xff9d4d, glowOpacity: 0.30 },
+            glass: { color: 0xffc08a, opacity: 0.42 },
+            tints: { wall: [1.04, 0.95, 0.85], wainscot: [1.05, 0.94, 0.84], floor: [1.05, 0.92, 0.82], ceiling: [1.02, 0.93, 0.85] },
+            outside: { grass: [1.06, 0.82, 0.60], track: [1.05, 0.78, 0.60], building: [1.08, 0.86, 0.68], tree: [1.02, 0.78, 0.62] },
+            windowGlow: { color: 0xff9a4a, opacity: 0.34 },
+            floorPatch: { color: 0xffa257, opacity: 0.38 }
+        },
+        hard: {
+            key: 'hard',
+            label: '어두운 야간 시험장',
+            skyMode: 'night',
+            buildingMode: 'night',
+            background: 0x0a1526,
+            fog: { color: 0x0d1b2e, near: 9, far: 30 },
+            hemi: { sky: 0x39557f, ground: 0x070d17, intensity: 0.30 },
+            dir: { color: 0x93b8ff, intensity: 0.30, pos: [-9, 8.5, -3] },
+            fill: { color: 0x2a4166, intensity: 0.14 },
+            lamp: { color: 0xd8ecff, intensity: 0.58 },
+            panel: { color: 0xe7f6ff, glow: 0xbfe9ff, glowOpacity: 0.50 },
+            glass: { color: 0x27456b, opacity: 0.36 },
+            tints: { wall: [0.62, 0.70, 0.86], wainscot: [0.58, 0.66, 0.82], floor: [0.58, 0.64, 0.78], ceiling: [0.50, 0.58, 0.74] },
+            outside: { grass: [0.30, 0.38, 0.55], track: [0.34, 0.36, 0.50], building: [0.34, 0.42, 0.60], tree: [0.28, 0.36, 0.50] },
+            windowGlow: { color: 0x6fa8ff, opacity: 0.12 },
+            floorPatch: { color: 0x5f8fd6, opacity: 0.10 }
+        }
+    };
+
+    /* 창밖 하늘 텍스처 (오전 · 노을 · 밤) */
+    function makeSkyTexture(mode) {
+        return makeCanvasTexture(512, 512, function (ctx, w, h) {
+            const g = ctx.createLinearGradient(0, 0, 0, h);
+            if (mode === 'morning') {
+                g.addColorStop(0, '#5fb1e8');
+                g.addColorStop(0.45, '#9fd3f4');
+                g.addColorStop(0.78, '#d9eefb');
+                g.addColorStop(1, '#eef8ff');
+            } else if (mode === 'sunset') {
+                g.addColorStop(0, '#595a8c');
+                g.addColorStop(0.30, '#a06e93');
+                g.addColorStop(0.56, '#e08a5c');
+                g.addColorStop(0.82, '#ffb567');
+                g.addColorStop(1, '#ffdca6');
+            } else {
+                g.addColorStop(0, '#04070f');
+                g.addColorStop(0.45, '#0a1526');
+                g.addColorStop(0.80, '#122238');
+                g.addColorStop(1, '#1b3149');
+            }
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, w, h);
+
+            if (mode === 'morning') {
+                const sun = ctx.createRadialGradient(366, 118, 2, 366, 118, 104);
+                sun.addColorStop(0, 'rgba(255,255,246,1)');
+                sun.addColorStop(0.16, 'rgba(255,251,224,0.92)');
+                sun.addColorStop(1, 'rgba(255,246,210,0)');
+                ctx.fillStyle = sun;
+                ctx.beginPath(); ctx.arc(366, 118, 104, 0, Math.PI * 2); ctx.fill();
+                for (let i = 0; i < 9; i++) {
+                    const cx = 20 + Math.random() * 470;
+                    const cy = 130 + Math.random() * 190;
+                    ctx.fillStyle = 'rgba(255,255,255,' + (0.28 + Math.random() * 0.3).toFixed(2) + ')';
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, 46 + Math.random() * 78, 11 + Math.random() * 14, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (mode === 'sunset') {
+                const sun = ctx.createRadialGradient(322, 336, 4, 322, 336, 150);
+                sun.addColorStop(0, 'rgba(255,246,214,1)');
+                sun.addColorStop(0.14, 'rgba(255,196,110,0.92)');
+                sun.addColorStop(0.5, 'rgba(255,140,70,0.32)');
+                sun.addColorStop(1, 'rgba(255,120,60,0)');
+                ctx.fillStyle = sun;
+                ctx.beginPath(); ctx.arc(322, 336, 150, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(255,255,235,0.95)';
+                ctx.beginPath(); ctx.arc(322, 336, 21, 0, Math.PI * 2); ctx.fill();
+                for (let i = 0; i < 7; i++) {
+                    const cy = 120 + Math.random() * 200;
+                    ctx.fillStyle = 'rgba(255,190,140,' + (0.10 + Math.random() * 0.16).toFixed(2) + ')';
+                    ctx.beginPath();
+                    ctx.ellipse(30 + Math.random() * 450, cy, 90 + Math.random() * 120, 7 + Math.random() * 9, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.fillStyle = 'rgba(90,60,70,0.22)';
+                ctx.beginPath(); ctx.ellipse(120, 150, 130, 20, 0, 0, Math.PI * 2); ctx.fill();
+            } else {
+                for (let i = 0; i < 210; i++) {
+                    const sx = Math.random() * w;
+                    const sy = Math.random() * h * 0.78;
+                    const r = Math.random() * 1.5 + 0.3;
+                    ctx.fillStyle = 'rgba(255,255,255,' + (0.25 + Math.random() * 0.7).toFixed(2) + ')';
+                    ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+                }
+                const moon = ctx.createRadialGradient(352, 108, 3, 352, 108, 92);
+                moon.addColorStop(0, 'rgba(226,240,255,0.95)');
+                moon.addColorStop(0.22, 'rgba(190,215,255,0.42)');
+                moon.addColorStop(1, 'rgba(120,160,220,0)');
+                ctx.fillStyle = moon;
+                ctx.beginPath(); ctx.arc(352, 108, 92, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#eef6ff';
+                ctx.beginPath(); ctx.arc(352, 108, 19, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(9,20,36,1)';
+                ctx.beginPath(); ctx.arc(343, 101, 17, 0, Math.PI * 2); ctx.fill();
+                const glow = ctx.createLinearGradient(0, h * 0.74, 0, h);
+                glow.addColorStop(0, 'rgba(90,130,190,0)');
+                glow.addColorStop(1, 'rgba(120,160,220,0.22)');
+                ctx.fillStyle = glow;
+                ctx.fillRect(0, h * 0.74, w, h * 0.26);
+            }
+        });
+    }
+
+    /* 창밖 교사 건물 파사드 (낮 · 노을 · 야간 조명) */
+    function makeBuildingTexture(mode) {
+        return makeCanvasTexture(256, 256, function (ctx, w, h) {
+            let base = '#dfe4ea';
+            let roof = '#c3cbd4';
+            if (mode === 'sunset') { base = '#ddc4ad'; roof = '#c3a68e'; }
+            else if (mode === 'night') { base = '#1b2534'; roof = '#243040'; }
+            ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
+            for (let r3 = 0; r3 < 4; r3++) {
+                for (let c3 = 0; c3 < 6; c3++) {
+                    let col;
+                    if (mode === 'night') {
+                        const lit = ((r3 * 7 + c3 * 5) % 4 === 0);
+                        col = lit ? '#ffd98a' : '#0d1626';
+                    } else if (mode === 'sunset') {
+                        col = ((r3 + c3) % 3 === 0) ? '#e8a86f' : '#b98d78';
+                    } else {
+                        col = ((r3 + c3) % 3 === 0) ? '#8fa8bd' : '#a9bccd';
+                    }
+                    ctx.fillStyle = col;
+                    ctx.fillRect(14 + c3 * 40, 20 + r3 * 58, 26, 34);
+                }
+            }
+            ctx.fillStyle = roof;
+            ctx.fillRect(0, 0, w, 14);
+        });
+    }
+
     const ACTION_LABELS = {
         WRITING: '답안 작성 중',
         THINKING: '문제 풀이 중',
@@ -772,6 +952,7 @@
         SCRATCH: '머리 만지는 중',
         WATCH_CHECK: '시계 확인',
         ADJUST: '안경 고쳐 씀',
+        PEN_TAP: '펜 끝 톡톡',
         SIGH: '한숨',
         DRINKING: '물 마시는 중',
         SCAN_CHEAT: '고개 듦',
@@ -811,6 +992,7 @@
 
             this.state = 'MENU';
             this.difficulty = 'normal';
+            this.envKey = null;
 
             this.timeLeft = DIFF_CONFIGS.normal.time;
             this.totalTime = DIFF_CONFIGS.normal.time;
@@ -878,6 +1060,7 @@
             const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.82);
             hemiLight.position.set(0, 6, 0);
             this.scene.add(hemiLight);
+            this.hemiLight = hemiLight;
 
             const dirLight = new THREE.DirectionalLight(0xfffdf5, 0.62);
             dirLight.position.set(-6, 10, -5);
@@ -891,10 +1074,12 @@
             dirLight.shadow.camera.top = 9;
             dirLight.shadow.camera.bottom = -9;
             this.scene.add(dirLight);
+            this.dirLight = dirLight;
 
             const fill = new THREE.DirectionalLight(0xdbeafe, 0.22);
             fill.position.set(7, 6, 4);
             this.scene.add(fill);
+            this.fillLight = fill;
 
             // 손목/안경 반사광용 공용 발광 텍스처
             const gc = document.createElement('canvas');
@@ -907,6 +1092,19 @@
             gctx.fillStyle = grad;
             gctx.fillRect(0, 0, 64, 64);
             this.glowTexture = new THREE.CanvasTexture(gc);
+
+            // 부드러운 원형 발광 텍스처 (창밖 석양 번짐 · 바닥 광원 · 천장 형광등 잔광)
+            const sc = document.createElement('canvas');
+            sc.width = 128; sc.height = 128;
+            const sctx = sc.getContext('2d');
+            const sgrad = sctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+            sgrad.addColorStop(0, 'rgba(255,255,255,1)');
+            sgrad.addColorStop(0.35, 'rgba(255,255,255,0.55)');
+            sgrad.addColorStop(0.72, 'rgba(255,255,255,0.16)');
+            sgrad.addColorStop(1, 'rgba(255,255,255,0)');
+            sctx.fillStyle = sgrad;
+            sctx.fillRect(0, 0, 128, 128);
+            this.softGlowTexture = new THREE.CanvasTexture(sc);
         }
 
         buildClassroom() {
@@ -934,6 +1132,7 @@
             floor.rotation.x = -Math.PI / 2;
             floor.receiveShadow = true;
             this.scene.add(floor);
+            this.floorMat = floor.material;
 
             const ceiling = new THREE.Mesh(
                 new THREE.PlaneGeometry(roomW, roomD),
@@ -942,20 +1141,46 @@
             ceiling.rotation.x = Math.PI / 2;
             ceiling.position.y = roomH;
             this.scene.add(ceiling);
+            this.ceilingMat = ceiling.material;
 
+            // 천장 형광등 패널 + 빛 번짐 (난이도에 따라 색·세기를 바꿔 밝은 주광 / 노을 / 차가운 야간 형광등을 구분)
+            this.ceilingPanelMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            this.ceilingPanels = [];
+            this.panelGlows = [];
             for (let z = -4; z <= 4; z += 4) {
                 for (let x = -2.5; x <= 2.5; x += 5) {
                     const panel = new THREE.Mesh(
                         new THREE.BoxGeometry(1.4, 0.06, 0.45),
-                        new THREE.MeshBasicMaterial({ color: 0xffffff })
+                        this.ceilingPanelMat
                     );
                     panel.position.set(x, roomH - 0.03, z);
                     this.scene.add(panel);
+                    this.ceilingPanels.push(panel);
+
+                    const pGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+                        map: this.softGlowTexture, color: 0xffffff, transparent: true,
+                        opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false
+                    }));
+                    pGlow.scale.set(2.6, 1.5, 1);
+                    pGlow.position.set(x, roomH - 0.14, z);
+                    this.scene.add(pGlow);
+                    this.panelGlows.push(pGlow);
                 }
             }
 
+            // 교실 안쪽을 실제로 밝히는 천장 조명 4개 (그림자 없이 저비용)
+            this.ceilingLamps = [];
+            [[-2.5, -3.2], [2.5, -3.2], [-2.5, 3.2], [2.5, 3.2]].forEach(function (pos) {
+                const lamp = new THREE.PointLight(0xfff7e8, 0.12, 11, 2);
+                lamp.position.set(pos[0], roomH - 0.35, pos[1]);
+                this.scene.add(lamp);
+                this.ceilingLamps.push(lamp);
+            }, this);
+
             const wallMat = new THREE.MeshStandardMaterial({ color: 0xeff3f7, roughness: 0.9 });
             const wainscotMat = new THREE.MeshStandardMaterial({ color: 0x9aa7b5, roughness: 0.7 });
+            this.wallMat = wallMat;
+            this.wainscotMat = wainscotMat;
 
             const frontWall = new THREE.Mesh(new THREE.BoxGeometry(roomW, roomH, 0.3), wallMat);
             frontWall.position.set(0, roomH / 2, -roomD / 2);
@@ -983,6 +1208,17 @@
             glassPane.rotation.y = Math.PI / 2;
             glassPane.position.set(-roomW / 2 + 0.05, 2.0, 0);
             this.scene.add(glassPane);
+            this.windowGlassMat = glassMat;
+
+            // 창밖에서 들어오는 빛 번짐 (석양 · 주광 · 달빛)
+            const windowGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+                map: this.softGlowTexture, color: 0xfff4d6, transparent: true,
+                opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false
+            }));
+            windowGlow.scale.set(9.5, 4.2, 1);
+            windowGlow.position.set(-roomW / 2 - 0.25, 2.05, 0.4);
+            this.scene.add(windowGlow);
+            this.windowGlow = windowGlow;
 
             for (let z = -6; z <= 6; z += 3) {
                 const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.8, 0.2), wallMat);
@@ -1402,20 +1638,11 @@
             track.position.set(-14.5, -0.04, 6.5);
             outside.add(track);
 
-            const buildingTex = makeCanvasTexture(256, 256, function (ctx, w, h) {
-                ctx.fillStyle = '#dfe4ea'; ctx.fillRect(0, 0, w, h);
-                for (let r3 = 0; r3 < 4; r3++) {
-                    for (let c3 = 0; c3 < 6; c3++) {
-                        ctx.fillStyle = ((r3 + c3) % 3 === 0) ? '#8fa8bd' : '#a9bccd';
-                        ctx.fillRect(14 + c3 * 40, 20 + r3 * 58, 26, 34);
-                    }
-                }
-                ctx.fillStyle = '#c3cbd4';
-                ctx.fillRect(0, 0, w, 14);
-            });
+            const buildingTex = makeBuildingTexture('day');
             buildingTex.wrapS = THREE.RepeatWrapping;
             buildingTex.wrapT = THREE.RepeatWrapping;
             buildingTex.repeat.set(3, 1);
+            this.buildingTex = buildingTex;
 
             const bldgBody = new THREE.Mesh(
                 new THREE.BoxGeometry(9, 10.5, 30),
@@ -1431,6 +1658,13 @@
             bldgFacade.position.set(-14.95, 5.0, 2);
             outside.add(bldgFacade);
 
+            this.outsideGrass = grass;
+            this.outsideTrack = track;
+            this.outsideBuilding = bldgBody;
+            this.buildingFacadeMat = bldgFacade.material;
+            this.outsideCrowns = [];
+            this.outsideTrunks = [];
+
             for (let i = 0; i < 8; i++) {
                 const tz = -7.5 + i * 2.6 + (Math.random() - 0.5) * 0.8;
                 const tx = -8.6 - Math.random() * 2.2;
@@ -1441,6 +1675,7 @@
                 );
                 trunk.position.set(tx, th / 2, tz);
                 outside.add(trunk);
+                this.outsideTrunks.push(trunk.material);
 
                 const leafColor = new THREE.Color().setHSL(0.27, 0.34, 0.32 + Math.random() * 0.12);
                 const crown = new THREE.Mesh(
@@ -1450,7 +1685,31 @@
                 crown.position.set(tx, th + 0.45, tz);
                 crown.scale.y = 1.15;
                 outside.add(crown);
+                this.outsideCrowns.push(crown.material);
             }
+
+            // 창밖 하늘 판 (안개 영향 없이 난이도별 하늘을 보여줌)
+            const skyMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(96, 46),
+                new THREE.MeshBasicMaterial({ map: makeSkyTexture('sunset'), fog: false, depthWrite: false, side: THREE.DoubleSide })
+            );
+            skyMesh.rotation.y = Math.PI / 2;
+            skyMesh.position.set(-44, 12, 0);
+            outside.add(skyMesh);
+            this.skyMesh = skyMesh;
+
+            // 바닥에 떨어지는 창빛 (석양 무늬)
+            const floorPatch = new THREE.Mesh(
+                new THREE.PlaneGeometry(8.6, 10.5),
+                new THREE.MeshBasicMaterial({
+                    map: this.softGlowTexture, color: 0xffa257, transparent: true,
+                    opacity: 0.38, blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+                })
+            );
+            floorPatch.rotation.x = -Math.PI / 2;
+            floorPatch.position.set(-2.4, 0.012, 0.6);
+            this.scene.add(floorPatch);
+            this.floorPatch = floorPatch;
 
             /* ---------- 4) 우측 벽면: 출입문 · 스피커 · 냉난방기 · 소화기 ---------- */
             const wallX = roomW / 2 - 0.15;
@@ -1638,6 +1897,9 @@
             this.colliders.push({ minX: 5.0, maxX: 5.8, minZ: 5.9, maxZ: 6.5 });
             // 수험생 재배치 때도 유지되어야 하는 고정 충돌박스
             this.staticColliders = this.colliders.slice();
+
+            // 기본(중급) 환경으로 시작 — 메뉴에서 난이도를 고르면 미리보기로 전환됩니다
+            this.applyEnvironment(this.difficulty || 'normal', true);
         }
     }
     /* ============================================================
@@ -2103,6 +2365,114 @@
 
     Object.assign(ExamProctorGame.prototype, {
 
+        /* ================= 난이도별 시험장 환경 전환 ================= */
+        applyEnvironment(key, force) {
+            const p = ENV_PRESETS[key] || ENV_PRESETS.normal;
+            if (!force && this.envKey === p.key) return;
+            this.envKey = p.key;
+            this.envPreset = p;
+
+            // 1) 하늘 · 안개
+            if (!this.scene.background || !this.scene.background.isColor) {
+                this.scene.background = new THREE.Color(p.background);
+            } else {
+                this.scene.background.setHex(p.background);
+            }
+            if (!this.scene.fog) this.scene.fog = new THREE.Fog(p.fog.color, p.fog.near, p.fog.far);
+            this.scene.fog.color.setHex(p.fog.color);
+            this.scene.fog.near = p.fog.near;
+            this.scene.fog.far = p.fog.far;
+
+            // 2) 조명 (주광 / 석양 방향광 / 차가운 야간 형광등)
+            if (this.hemiLight) {
+                this.hemiLight.color.setHex(p.hemi.sky);
+                this.hemiLight.groundColor.setHex(p.hemi.ground);
+                this.hemiLight.intensity = p.hemi.intensity;
+            }
+            if (this.dirLight) {
+                this.dirLight.color.setHex(p.dir.color);
+                this.dirLight.intensity = p.dir.intensity;
+                this.dirLight.position.set(p.dir.pos[0], p.dir.pos[1], p.dir.pos[2]);
+            }
+            if (this.fillLight) {
+                this.fillLight.color.setHex(p.fill.color);
+                this.fillLight.intensity = p.fill.intensity;
+            }
+            if (this.ceilingLamps) {
+                for (let i = 0; i < this.ceilingLamps.length; i++) {
+                    const lamp = this.ceilingLamps[i];
+                    lamp.color.setHex(p.lamp.color);
+                    lamp.intensity = p.lamp.intensity;
+                }
+            }
+
+            // 3) 천장 형광등 패널 발광 느낌
+            if (this.ceilingPanelMat) this.ceilingPanelMat.color.setHex(p.panel.color);
+            if (this.panelGlows) {
+                for (let i = 0; i < this.panelGlows.length; i++) {
+                    const glow = this.panelGlows[i];
+                    glow.material.color.setHex(p.panel.glow);
+                    glow.material.opacity = p.panel.glowOpacity;
+                }
+            }
+
+            // 4) 창유리 · 창밖 광원 · 바닥 창빛
+            if (this.windowGlassMat) {
+                this.windowGlassMat.color.setHex(p.glass.color);
+                this.windowGlassMat.opacity = p.glass.opacity;
+            }
+            if (this.windowGlow) {
+                this.windowGlow.material.color.setHex(p.windowGlow.color);
+                this.windowGlow.material.opacity = p.windowGlow.opacity;
+            }
+            if (this.floorPatch) {
+                this.floorPatch.material.color.setHex(p.floorPatch.color);
+                this.floorPatch.material.opacity = p.floorPatch.opacity;
+            }
+
+            // 5) 교실 · 창밖 색조
+            const tintMat = function (mat, arr) {
+                if (!mat) return;
+                if (!mat.userData || !mat.userData.envBase) {
+                    if (!mat.userData) mat.userData = {};
+                    mat.userData.envBase = mat.color.clone();
+                }
+                mat.color.copy(mat.userData.envBase).multiply(new THREE.Color(arr[0], arr[1], arr[2]));
+            };
+            tintMat(this.wallMat, p.tints.wall);
+            tintMat(this.wainscotMat, p.tints.wainscot);
+            tintMat(this.floorMat, p.tints.floor);
+            tintMat(this.ceilingMat, p.tints.ceiling);
+            tintMat(this.outsideGrass ? this.outsideGrass.material : null, p.outside.grass);
+            tintMat(this.outsideTrack ? this.outsideTrack.material : null, p.outside.track);
+            tintMat(this.outsideBuilding ? this.outsideBuilding.material : null, p.outside.building);
+            if (this.outsideTrunks) {
+                for (let i = 0; i < this.outsideTrunks.length; i++) tintMat(this.outsideTrunks[i], p.outside.tree);
+            }
+            if (this.outsideCrowns) {
+                for (let i = 0; i < this.outsideCrowns.length; i++) tintMat(this.outsideCrowns[i], p.outside.tree);
+            }
+
+            // 6) 창밖 하늘 · 교사 건물 텍스처 교체
+            if (this.skyMesh) {
+                const prevSky = this.skyMesh.material.map;
+                this.skyMesh.material.map = makeSkyTexture(p.skyMode);
+                this.skyMesh.material.needsUpdate = true;
+                if (prevSky && prevSky.dispose) prevSky.dispose();
+            }
+            if (this.buildingFacadeMat) {
+                const prevB = this.buildingFacadeMat.map;
+                const bt = makeBuildingTexture(p.buildingMode);
+                bt.wrapS = THREE.RepeatWrapping;
+                bt.wrapT = THREE.RepeatWrapping;
+                bt.repeat.set(3, 1);
+                this.buildingFacadeMat.map = bt;
+                this.buildingFacadeMat.needsUpdate = true;
+                if (prevB && prevB.dispose) prevB.dispose();
+            }
+
+            document.body.dataset.env = p.key;
+        },
         /* ================= 수험생 배치 (매 판 완전 랜덤) ================= */
         spawnStudents() {
             const sharedGlow = this.glowTexture;
@@ -2185,6 +2555,22 @@
             if (r < 0.26) return 'smartwatch';
             if (r < 0.62) return 'digital';
             return 'analog';
+        },
+
+        /* ================= 주시 반응 성격 (찔림 · 째려봄 · 무던함) =================
+           - 범인은 찔려서 고개를 숙이는 경우가 많지만, 일반 학생도 쑥스러워하거나
+             집중하려고 고개를 숙이는 경우를 섞어 심리전을 유지합니다.
+           ============================================================ */
+        rollStareProfile(isCheater) {
+            const r = Math.random();
+            if (isCheater) {
+                if (r < 0.60) return { style: 'timid', reaction: 'duck', threshold: 1.80 + Math.random() * 0.55 };
+                if (r < 0.82) return { style: 'bold', reaction: 'glare', threshold: 2.40 + Math.random() * 0.60 };
+                return { style: 'anxious', reaction: 'mixed', threshold: 1.95 + Math.random() * 0.50 };
+            }
+            if (r < 0.26) return { style: 'shy', reaction: 'duck', threshold: 1.95 + Math.random() * 0.55 };
+            if (r < 0.58) return { style: 'bold', reaction: 'glare', threshold: 2.60 + Math.random() * 0.70 };
+            return { style: 'calm', reaction: 'calm', threshold: 4.40 + Math.random() * 1.20 };
         },
 
         /* ================= 수험생 1명 생성 ================= */
@@ -2789,6 +3175,8 @@
 
         startGame() {
             this.sound.init();
+            // 선택한 난이도의 시험장 분위기(배경·조명·창밖 풍경)를 적용
+            this.applyEnvironment(this.difficulty, true);
             const cfg = DIFF_CONFIGS[this.difficulty];
             this.totalCheaters = cfg.cheaters;
             this.totalTime = cfg.time;
@@ -3523,6 +3911,8 @@
                     document.querySelectorAll('.diff-btn').forEach(function (b) { b.classList.remove('is-active'); });
                     btn.classList.add('is-active');
                     self.difficulty = btn.dataset.diff;
+                    // 메뉴 화면에서도 선택한 난이도의 시험장 분위기를 미리 보여줍니다
+                    self.applyEnvironment(self.difficulty);
                 });
             });
 
