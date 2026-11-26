@@ -823,7 +823,7 @@
             background: 0xe9a96d,
             fog: { color: 0xedb887, near: 13, far: 34 },
             hemi: { sky: 0xffd7ad, ground: 0x8a6a58, intensity: 0.66 },
-            dir: { color: 0xffa257, intensity: 1.15, pos: [-11.5, 3.4, 2.4] },
+            dir: { color: 0xffa257, intensity: 1.15, pos: [-10.5, 3.9, 2.6] },
             fill: { color: 0xffcf9e, intensity: 0.18 },
             lamp: { color: 0xffd2a1, intensity: 0.34 },
             panel: { color: 0xffe6c7, glow: 0xff9d4d, glowOpacity: 0.30 },
@@ -2249,7 +2249,8 @@
                 break;
 
             case 'LOOK_UP':
-                P.headX = 0.50 + Math.sin(t * 1.2) * 0.06;
+                P.bodyX = 0.055;                       // 상체를 살짝 젖히며 고개를 듦
+                P.headX = 0.56 + Math.sin(t * 1.2) * 0.06;
                 P.headY = Math.sin(t * 0.55 + seed) * 0.20;
                 P.rTip = v3(0.150, PAPER_Y + 0.075, -0.050);
                 P.rAim = AIM.hover;
@@ -2295,7 +2296,7 @@
                 P.headX = 0.36 - 0.10 * push;
                 P.headY = 0.03 + Math.sin(t * 0.9) * 0.03;
                 P.headZ = 0.02 * push;
-                P.lWrist = v3(-0.125, 1.075 + 0.035 * push, 0.155);
+                P.lWrist = v3(-0.112, 1.088 + 0.034 * push, 0.178);
                 P.lAim = AIM.face;
                 P.rTip = v3(0.150, PAPER_Y + 0.040, -0.060);
                 P.rAim = AIM.hover;
@@ -2494,7 +2495,8 @@
             tintMat(this.wallMat, p.tints.wall);
             tintMat(this.wainscotMat, p.tints.wainscot);
             tintMat(this.floorMat, p.tints.floor);
-            tintMat(this.ceilingMat, p.tints.ceiling);            tintMat(this.outsideGrass ? this.outsideGrass.material : null, p.outside.grass);
+            tintMat(this.ceilingMat, p.tints.ceiling);
+            tintMat(this.outsideGrass ? this.outsideGrass.material : null, p.outside.grass);
             tintMat(this.outsideTrack ? this.outsideTrack.material : null, p.outside.track);
             tintMat(this.outsideBuilding ? this.outsideBuilding.material : null, p.outside.building);
             if (this.outsideTrunks) {
@@ -2524,6 +2526,7 @@
 
             document.body.dataset.env = p.key;
         },
+
         /* ================= 수험생 배치 (매 판 완전 랜덤) ================= */
         spawnStudents() {
             const sharedGlow = this.glowTexture;
@@ -3861,7 +3864,7 @@
                     pose.headX = pose.headX * (1 - duck) - 0.48 * duck + tremble;
                     pose.headY = pose.headY * (1 - duck * 0.8) + avoidYaw * duck * 0.8;
                     pose.headZ = pose.headZ * (1 - duck) + (st.avoidSide || 1) * 0.055 * duck;
-                    pose.bodyX -= 0.15 * duck;                 // 상체도 앞으로 숙연
+                    pose.bodyX -= 0.15 * duck;                 // 상체도 앞으로 숙임
                     pose.bodyLift = (pose.bodyLift || 0) - 0.015 * duck;
                     // 시험지에 코를 박은 채 필기하는 척
                     if (duck > 0.45 && st.aiState !== 'WRITING' && st.aiState !== 'ERASING' && st.aiState !== 'PAGE_TURN') {
