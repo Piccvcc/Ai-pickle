@@ -803,11 +803,11 @@
             skyMode: 'morning',
             buildingMode: 'day',
             background: 0xd8ecfb,
-            fog: { color: 0xd6e9f7, near: 18, far: 46 },
+            fog: { color: 0xd6e9f7, near: 20, far: 50 },
             hemi: { sky: 0xffffff, ground: 0xdbe8f4, intensity: 0.95 },
             dir: { color: 0xfff6e2, intensity: 0.92, pos: [-9.5, 12, -5] },
             fill: { color: 0xdbeafe, intensity: 0.28 },
-            lamp: { color: 0xfff7e8, intensity: 0.12 },
+            lamp: { color: 0xfff7e8, intensity: 0.16 },
             panel: { color: 0xffffff, glow: 0xfffdf2, glowOpacity: 0.16 },
             glass: { color: 0xd9f0ff, opacity: 0.22 },
             tints: { wall: [1, 1, 1], wainscot: [1, 1, 1], floor: [1, 1, 1], ceiling: [1, 1, 1] },
@@ -821,14 +821,14 @@
             skyMode: 'sunset',
             buildingMode: 'sunset',
             background: 0xe9a96d,
-            fog: { color: 0xedb887, near: 11, far: 32 },
+            fog: { color: 0xedb887, near: 13, far: 34 },
             hemi: { sky: 0xffd7ad, ground: 0x8a6a58, intensity: 0.66 },
             dir: { color: 0xffa257, intensity: 1.15, pos: [-11.5, 3.4, 2.4] },
             fill: { color: 0xffcf9e, intensity: 0.18 },
-            lamp: { color: 0xffd2a1, intensity: 0.30 },
+            lamp: { color: 0xffd2a1, intensity: 0.34 },
             panel: { color: 0xffe6c7, glow: 0xff9d4d, glowOpacity: 0.30 },
             glass: { color: 0xffc08a, opacity: 0.42 },
-            tints: { wall: [1.04, 0.95, 0.85], wainscot: [1.05, 0.94, 0.84], floor: [1.05, 0.92, 0.82], ceiling: [1.02, 0.93, 0.85] },
+            tints: { wall: [1.0, 0.93, 0.84], wainscot: [1.0, 0.92, 0.83], floor: [1.0, 0.90, 0.80], ceiling: [1.0, 0.92, 0.84] },
             outside: { grass: [1.06, 0.82, 0.60], track: [1.05, 0.78, 0.60], building: [1.08, 0.86, 0.68], tree: [1.02, 0.78, 0.62] },
             windowGlow: { color: 0xff9a4a, opacity: 0.34 },
             floorPatch: { color: 0xffa257, opacity: 0.38 }
@@ -839,14 +839,14 @@
             skyMode: 'night',
             buildingMode: 'night',
             background: 0x0a1526,
-            fog: { color: 0x0d1b2e, near: 9, far: 30 },
+            fog: { color: 0x0d1b2e, near: 10, far: 30 },
             hemi: { sky: 0x39557f, ground: 0x070d17, intensity: 0.30 },
             dir: { color: 0x93b8ff, intensity: 0.30, pos: [-9, 8.5, -3] },
             fill: { color: 0x2a4166, intensity: 0.14 },
-            lamp: { color: 0xd8ecff, intensity: 0.58 },
+            lamp: { color: 0xd8ecff, intensity: 0.62 },
             panel: { color: 0xe7f6ff, glow: 0xbfe9ff, glowOpacity: 0.50 },
             glass: { color: 0x27456b, opacity: 0.36 },
-            tints: { wall: [0.62, 0.70, 0.86], wainscot: [0.58, 0.66, 0.82], floor: [0.58, 0.64, 0.78], ceiling: [0.50, 0.58, 0.74] },
+            tints: { wall: [0.66, 0.72, 0.86], wainscot: [0.60, 0.66, 0.80], floor: [0.62, 0.66, 0.76], ceiling: [0.56, 0.62, 0.76] },
             outside: { grass: [0.30, 0.38, 0.55], track: [0.34, 0.36, 0.50], building: [0.34, 0.42, 0.60], tree: [0.28, 0.36, 0.50] },
             windowGlow: { color: 0x6fa8ff, opacity: 0.12 },
             floorPatch: { color: 0x5f8fd6, opacity: 0.10 }
@@ -1196,9 +1196,9 @@
 
             // 교실 안쪽을 실제로 밝히는 천장 조명 4개 (그림자 없이 저비용)
             this.ceilingLamps = [];
-            [[-2.5, -3.2], [2.5, -3.2], [-2.5, 3.2], [2.5, 3.2]].forEach(function (pos) {
-                const lamp = new THREE.PointLight(0xfff7e8, 0.12, 11, 2);
-                lamp.position.set(pos[0], roomH - 0.35, pos[1]);
+            [[-1.4, -2.6], [1.4, 2.6]].forEach(function (pos) {
+                const lamp = new THREE.PointLight(0xfff7e8, 0.12, 12, 2);
+                lamp.position.set(pos[0], roomH - 0.40, pos[1]);
                 this.scene.add(lamp);
                 this.ceilingLamps.push(lamp);
             }, this);
@@ -2484,13 +2484,17 @@
                     if (!mat.userData) mat.userData = {};
                     mat.userData.envBase = mat.color.clone();
                 }
-                mat.color.copy(mat.userData.envBase).multiply(new THREE.Color(arr[0], arr[1], arr[2]));
+                const tintColor = new THREE.Color(arr[0], arr[1], arr[2]);
+                mat.color.copy(mat.userData.envBase).multiply(tintColor);
+                // 1.0 초과 성분은 그대로 두면 getHexString·발색이 깨지므로 제한
+                mat.color.r = Math.min(1, mat.color.r);
+                mat.color.g = Math.min(1, mat.color.g);
+                mat.color.b = Math.min(1, mat.color.b);
             };
             tintMat(this.wallMat, p.tints.wall);
             tintMat(this.wainscotMat, p.tints.wainscot);
             tintMat(this.floorMat, p.tints.floor);
-            tintMat(this.ceilingMat, p.tints.ceiling);
-            tintMat(this.outsideGrass ? this.outsideGrass.material : null, p.outside.grass);
+            tintMat(this.ceilingMat, p.tints.ceiling);            tintMat(this.outsideGrass ? this.outsideGrass.material : null, p.outside.grass);
             tintMat(this.outsideTrack ? this.outsideTrack.material : null, p.outside.track);
             tintMat(this.outsideBuilding ? this.outsideBuilding.material : null, p.outside.building);
             if (this.outsideTrunks) {
