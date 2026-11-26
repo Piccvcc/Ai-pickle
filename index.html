@@ -1649,11 +1649,11 @@
             this.scene.add(outside);
 
             const grass = new THREE.Mesh(
-                new THREE.PlaneGeometry(34, 44),
+                new THREE.PlaneGeometry(60, 80),
                 new THREE.MeshStandardMaterial({ color: 0x8aa46b, roughness: 1 })
             );
             grass.rotation.x = -Math.PI / 2;
-            grass.position.set(-22, -0.06, 0);
+            grass.position.set(-28, -0.06, 0);
             outside.add(grass);
 
             const track = new THREE.Mesh(
@@ -1671,17 +1671,17 @@
             this.buildingTex = buildingTex;
 
             const bldgBody = new THREE.Mesh(
-                new THREE.BoxGeometry(9, 10.5, 30),
+                new THREE.BoxGeometry(9, 4.2, 30),
                 new THREE.MeshStandardMaterial({ color: 0xd7dbe1, roughness: 0.95 })
             );
-            bldgBody.position.set(-19.5, 5.2, 2);
+            bldgBody.position.set(-19.5, 2.1, 2);
             outside.add(bldgBody);
             const bldgFacade = new THREE.Mesh(
-                new THREE.PlaneGeometry(30, 9.6),
+                new THREE.PlaneGeometry(30, 3.8),
                 new THREE.MeshStandardMaterial({ map: buildingTex, roughness: 0.9 })
             );
             bldgFacade.rotation.y = Math.PI / 2;
-            bldgFacade.position.set(-14.95, 5.0, 2);
+            bldgFacade.position.set(-14.95, 2.05, 2);
             outside.add(bldgFacade);
 
             this.outsideGrass = grass;
