@@ -610,6 +610,32 @@
             src.start(now);
         }
 
+        /* 펜 끝으로 책상을 톡톡 두드리는 소리 */
+        playPenTap(volumeScale) {
+            if (!this.ctx) return;
+            const vol = Math.min(0.05, 0.045 * (volumeScale === undefined ? 1 : volumeScale));
+            if (vol <= 0.002) return;
+            const now = this.ctx.currentTime;
+            const dur = 0.035;
+            const size = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+            const buffer = this.ctx.createBuffer(1, size, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < size; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / size, 4.5);
+            }
+            const src = this.ctx.createBufferSource();
+            src.buffer = buffer;
+            const bp = this.ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(2100 + Math.random() * 800, now);
+            bp.Q.setValueAtTime(3.2, now);
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(vol, now);
+            g.gain.exponentialRampToValueAtTime(0.0004, now + dur);
+            src.connect(bp); bp.connect(g); g.connect(this.ctx.destination);
+            src.start(now);
+        }
+
         /* 조용한 교실 환경음 (환풍기·공기 흐름) */
         startAmbience() {
             if (!this.ctx || this.ambienceGain) return;
@@ -2195,8 +2221,8 @@
                 break;
 
             case 'STRETCH':
-                P.bodyX = -0.10;
-                P.headX = -0.05;
+                P.bodyX = 0.06;
+                P.headX = 0.18;
                 P.headY = Math.sin(t * 1.4) * 0.10;
                 P.rTip = null;
                 P.rWrist = v3(0.325, 1.150, 0.055);
@@ -2223,11 +2249,25 @@
                 break;
 
             case 'LOOK_UP':
-                P.headX = -0.06 + Math.sin(t * 1.2) * 0.05;
+                P.headX = 0.50 + Math.sin(t * 1.2) * 0.06;
                 P.headY = Math.sin(t * 0.55 + seed) * 0.20;
                 P.rTip = v3(0.150, PAPER_Y + 0.075, -0.050);
                 P.rAim = AIM.hover;
                 break;
+
+            // 펜 끝 톡톡: 답을 고민하며 펜촉으로 시험지를 가볍게 두드림
+            case 'PEN_TAP': {
+                const beat = Math.max(0, Math.sin(t * 7.2 + seed));
+                const lift = beat * beat * beat;
+                P.headX = 0.28 + Math.sin(t * 1.1 + seed) * 0.04;
+                P.headY = Math.sin(t * 0.65 + seed) * 0.12;
+                P.headZ = Math.sin(t * 0.5) * 0.03;
+                P.rTip = v3(0.150 + Math.sin(t * 0.6) * 0.012, PAPER_Y + 0.002 + lift * 0.032, -0.055);
+                P.rAim = AIM.write;
+                P.lWrist = v3(-0.162 + sway, 0.801, -0.024);
+                P.lAim = AIM.palmDown;
+                break;
+            }
 
             case 'SCRATCH':
                 P.headX = 0.22;
@@ -2239,24 +2279,31 @@
                 break;
 
             case 'WATCH_CHECK':
-                P.headX = 0.46;
-                P.headY = 0.16;
-                P.lWrist = v3(-0.190, 0.985, 0.135);
+                // 손목시계를 힐끗: 고개를 왼쪽 손목 쪽으로 숙여 내려다봄
+                P.headX = 0.02 + Math.sin(t * 1.7) * 0.02;
+                P.headY = 0.50;
+                P.headZ = 0.05;
+                P.lWrist = v3(-0.195, 1.000, 0.150);
                 P.lAim = AIM.watch;
                 P.rTip = v3(0.150, PAPER_Y + 0.045, -0.070);
                 P.rAim = AIM.hover;
                 break;
 
-            case 'ADJUST':
-                P.headX = 0.30;
-                P.lWrist = v3(-0.130, 1.100, 0.170);
+            // 안경 추켜올리기: 검지로 코받침을 살짝 밀어 올림
+            case 'ADJUST': {
+                const push = Math.sin(THREE.MathUtils.clamp(ph, 0, 1) * Math.PI);
+                P.headX = 0.36 - 0.10 * push;
+                P.headY = 0.03 + Math.sin(t * 0.9) * 0.03;
+                P.headZ = 0.02 * push;
+                P.lWrist = v3(-0.125, 1.075 + 0.035 * push, 0.155);
                 P.lAim = AIM.face;
                 P.rTip = v3(0.150, PAPER_Y + 0.040, -0.060);
                 P.rAim = AIM.hover;
                 break;
+            }
 
             case 'SCAN_CHEAT':
-                P.headX = 0.10 + Math.sin(t * 1.6) * 0.05;
+                P.headX = 0.50 + Math.sin(t * 1.6) * 0.05;
                 P.headY = Math.sin(t * 1.1 + seed) * 0.13;
                 P.rTip = v3(0.150, PAPER_Y + 0.070, -0.055);
                 P.rAim = AIM.hover;
@@ -2273,7 +2320,7 @@
                 const rise = smoothstep(ph / 0.36);
                 const fall = smoothstep(Math.max(0, (ph - 0.44) / 0.52));
                 P.bodyLift = rise * 0.050 * (1 - fall) - fall * 0.028;
-                P.headX = 0.30 - rise * 0.18 + fall * 0.40;
+                P.headX = 0.30 + rise * 0.10 - fall * 0.46;
                 P.headY = Math.sin(t * 0.7) * 0.05;
                 P.headZ = Math.sin(t * 0.5) * 0.03;
                 P.rTip = v3(0.150, PAPER_Y + 0.058, -0.062);
@@ -2338,8 +2385,8 @@
         { s: 'WRITING', w: 30 }, { s: 'THINKING', w: 15 }, { s: 'ERASING', w: 7 },
         { s: 'CHIN_REST', w: 8 }, { s: 'PAGE_TURN', w: 5 }, { s: 'GLANCE', w: 9 },
         { s: 'LOOK_UP', w: 6 }, { s: 'SCRATCH', w: 4 }, { s: 'WATCH_CHECK', w: 4 },
-        { s: 'ADJUST', w: 3 }, { s: 'STRETCH', w: 2 }, { s: 'SIGH', w: 8 },
-        { s: 'DRINKING', w: 7 }
+        { s: 'ADJUST', w: 4 }, { s: 'PEN_TAP', w: 5 }, { s: 'STRETCH', w: 2 },
+        { s: 'SIGH', w: 8 }, { s: 'DRINKING', w: 7 }
     ];
 
     function weightedPick(pool) {
@@ -2725,6 +2772,7 @@
             root.add(hitbox);
 
             /* --- 초기 자세 --- */
+            const stareProfile = this.rollStareProfile(o.isCheater);
             const initialState = o.isCheater ? randPick(['WRITING', 'THINKING', 'WRITING']) : randPick(['WRITING', 'THINKING', 'WRITING']);
             const st = {
                 root: root,
@@ -2745,6 +2793,18 @@
                 face: { eyes: eyeMeshes, brows: browMeshes, mouth: mouth, mouthMat: mouthMat, mouthBase: mouthBase, mouthAngry: mouthAngry },
                 stareTime: 0,
                 faceAnnoy: 0,
+                // 주시 반응 성격
+                stareStyle: stareProfile.style,
+                reaction: stareProfile.reaction,
+                stareThr: stareProfile.threshold,
+                duck: 0,
+                avoidBias: Math.random(),
+                avoidSide: Math.random() > 0.5 ? 1 : -1,
+                // 생동감 (눈깜박임 · 호흡 · 펜 톡톡)
+                blinkTimer: 0.8 + Math.random() * 4.0,
+                blinkT: 0,
+                breathPhase: Math.random() * Math.PI * 2,
+                tapTimer: 0,
                 // 물 마시기용 물병
                 bottle: bottleMesh,
                 bottleHome: bottleMesh ? bottleMesh.position.clone() : null,
@@ -3571,7 +3631,8 @@
                 case 'LOOK_UP': return 1.4 + Math.random() * 1.4;
                 case 'SCRATCH': return 1.7 + Math.random() * 1.2;
                 case 'WATCH_CHECK': return 1.5 + Math.random();
-                case 'ADJUST': return 1.2 + Math.random();
+                case 'ADJUST': return 1.4 + Math.random() * 0.9;
+                case 'PEN_TAP': return 1.8 + Math.random() * 1.2;
                 case 'CHIN_REST': return 2.2 + Math.random() * 2.4;
                 case 'THINKING': return 2.0 + Math.random() * 2.6;
                 case 'SIGH': return 2.4 + Math.random() * 0.9;
@@ -3582,46 +3643,52 @@
 
         setStudentState(st, state, dur) {
             if (state === 'DRINKING' && !st.bottle) state = 'WRITING';
+            if (state === 'ADJUST' && !st.hasGlasses) state = 'SCRATCH';
             st.aiState = state;
             st.stateDur = (dur === undefined) ? this.stateDuration(state) : dur;
             st.stateTimer = st.stateDur;
             st.stateElapsed = 0;
             st.pendingRustle = (state === 'PAGE_TURN');
             st.pendingSigh = (state === 'SIGH');
+            st.tapTimer = (state === 'PEN_TAP') ? 0.12 : 0;
         },
 
         pickNormalState(st) {
-            const s = weightedPick(NORMAL_STATE_POOL);
-            if (s === 'DRINKING' && !st.bottle) return 'WRITING';
+            let s = weightedPick(NORMAL_STATE_POOL);
+            if (s === 'DRINKING' && !st.bottle) s = 'WRITING';
+            if (s === 'ADJUST' && !st.hasGlasses) s = 'SCRATCH';
             return s;
         },
 
-        // 표정 변형: 눈썹 찌푸림 · 눈 가늘게 · 입 뾰로통
-        applyExpression(st, f) {
+        // 표정 변형: 눈썹 찌푸림 · 눈 가늘게 · 입 뾰로통 / 찔리면 눈썹 올라가고 눈 커짐 / 깜박임
+        applyExpression(st, f, duck, blink) {
             const face = st.face;
             if (!face) return;
             const fv = THREE.MathUtils.clamp(f, 0, 1);
+            const dv = THREE.MathUtils.clamp(duck || 0, 0, 1);
+            const bv = THREE.MathUtils.clamp(blink || 0, 0, 1);
             const b0 = face.brows[0];
             const b1 = face.brows[1];
             if (b0) {
-                b0.rotation.z = 0.08 - 0.36 * fv;
-                b0.position.set(-0.055 + 0.007 * fv, 0.042 - 0.014 * fv, -0.127);
+                b0.rotation.z = 0.08 - 0.36 * fv + 0.10 * dv;
+                b0.position.set(-0.055 + 0.007 * fv, 0.042 - 0.014 * fv + 0.008 * dv, -0.127);
             }
             if (b1) {
-                b1.rotation.z = -0.08 + 0.36 * fv;
-                b1.position.set(0.055 - 0.007 * fv, 0.042 - 0.014 * fv, -0.127);
+                b1.rotation.z = -0.08 + 0.36 * fv - 0.10 * dv;
+                b1.position.set(0.055 - 0.007 * fv, 0.042 - 0.014 * fv + 0.008 * dv, -0.127);
             }
             for (let i = 0; i < face.eyes.length; i++) {
-                face.eyes[i].scale.y = 1 - 0.52 * fv;
+                const narrow = (1 - 0.52 * fv) * (1 - 0.90 * bv) * (1 + 0.10 * dv);
+                face.eyes[i].scale.y = Math.max(0.06, narrow);
                 face.eyes[i].position.y = 0.008 - 0.0035 * fv;
             }
             if (face.mouth) {
-                face.mouth.scale.x = 1 - 0.42 * fv;
-                face.mouth.scale.y = 1 + 0.30 * fv;
+                face.mouth.scale.x = Math.max(0.25, 1 - 0.42 * fv - 0.28 * dv);
+                face.mouth.scale.y = 1 + 0.30 * fv + 0.20 * dv;
                 face.mouth.position.y = -0.062 - 0.007 * fv;
             }
             if (face.mouthMat && face.mouthBase && face.mouthAngry) {
-                face.mouthMat.color.copy(face.mouthBase).lerp(face.mouthAngry, fv);
+                face.mouthMat.color.copy(face.mouthBase).lerp(face.mouthAngry, Math.max(fv, dv * 0.5));
             }
         },
 
@@ -3680,12 +3747,54 @@
                 const dist = Math.sqrt(dx * dx + dz * dz);
                 const watched = (proctorDir.x * dx + proctorDir.z * dz) / (dist || 1) > 0.62 && dist < 7.4;
 
-                // 감독관이 계속 쳐다보면 불편해하며 째려봄
-                const beingStared = (this.hoveredStudent === st && dist < 8.6) || (watched && dist < 4.3);
-                if (beingStared) st.stareTime += dt;
+                /* ---- 주시 압박 ----
+                   조준(툴팁 대상) · 근접 시선 · 정밀 줌이면 압박이 빨리 쌓입니다. */
+                const aimed = (this.hoveredStudent === st);
+                const zoomFocus = this.isZoomed && aimed && dist < 9.0;
+                const nearWatch = watched && dist < 4.3;
+                const beingStared = (aimed && dist < 8.6) || nearWatch;
+                if (beingStared) st.stareTime += dt * (zoomFocus ? 1.9 : (nearWatch ? 1.3 : 1.0));
                 else st.stareTime = Math.max(0, st.stareTime - dt * 1.7);
-                const annoyTarget = THREE.MathUtils.clamp((st.stareTime - 2.4) / 1.2, 0, 1);
+
+                // 찔린 반응: 고개 숙이기 / 시선 회피 (성격별 임계 시간이 다름)
+                const thr = st.stareThr || 2.4;
+                let duckTarget = 0;
+                if ((st.reaction === 'duck' || st.reaction === 'mixed') && st.stareTime > thr) {
+                    duckTarget = THREE.MathUtils.clamp((st.stareTime - thr) / 0.55, 0, 1);
+                    // 아주 오래 쳐다보면 슬쩍 고개를 들어 확인했다가 다시 숙입니다
+                    const longStare = st.stareTime - (thr + 3.4);
+                    if (longStare > 0) {
+                        const peek = (Math.sin(longStare * 1.45 + st.animOffset) + 1) * 0.5;
+                        duckTarget *= (1 - 0.60 * peek);
+                    }
+                }
+                st.duck += (duckTarget - st.duck) * Math.min(1, dt * (duckTarget > st.duck ? 4.6 : 1.7));
+                const duck = st.duck;
+
+                // 눈썹 찌푸리며 째려보기 (찔리는 학생은 조금 늦게, 고개 숙임이 강하면 약해짐)
+                const annoyStart = (st.reaction === 'glare') ? thr
+                    : (st.reaction === 'mixed' ? thr + 1.6
+                    : (st.reaction === 'duck' ? thr + 4.2 : thr));
+                const annoyTarget = THREE.MathUtils.clamp((st.stareTime - annoyStart) / 1.2, 0, 1) * (1 - duck * 0.8);
                 st.faceAnnoy += (annoyTarget - st.faceAnnoy) * Math.min(1, dt * 3.4);
+
+                // 눈깜박임
+                st.blinkTimer -= dt;
+                if (st.blinkTimer <= 0) { st.blinkT = 0.13; st.blinkTimer = 2.0 + Math.random() * 4.8; }
+                let blink = 0;
+                if (st.blinkT > 0) {
+                    st.blinkT = Math.max(0, st.blinkT - dt);
+                    blink = Math.sin((1 - st.blinkT / 0.13) * Math.PI);
+                }
+
+                // 펜 끝 톡톡 소리 (가까울수록 크게)
+                if (st.aiState === 'PEN_TAP' && dist < 3.6) {
+                    st.tapTimer -= dt;
+                    if (st.tapTimer <= 0) {
+                        st.tapTimer = 0.26;
+                        this.sound.playPenTap(Math.max(0.15, 1 - dist / 4.0));
+                    }
+                }
 
                 st.stateTimer -= dt * st.speedFactor;
                 st.stateElapsed += dt * st.speedFactor;
@@ -3732,7 +3841,28 @@
                     let theta = Math.atan2(dx, dz);
                     theta = pose.headY + THREE.MathUtils.euclideanModulo(theta - pose.headY + Math.PI, Math.PI * 2) - Math.PI;
                     pose.headY += (theta - pose.headY) * 0.6 * st.faceAnnoy;
-                    pose.headX += (-0.05 - pose.headX) * 0.5 * st.faceAnnoy;
+                    // 서 있는 감독관 얼굴을 올려다보도록 고개를 듦
+                    pose.headX += (0.30 - pose.headX) * 0.55 * st.faceAnnoy;
+                }
+
+                // 찔려서 고개를 숙이고 시선을 피함 (AI 안경 범인 · 소심한 학생)
+                if (duck > 0.001) {
+                    const proctorYaw = Math.atan2(dx, dz);
+                    const awaySign = Math.abs(proctorYaw) < 0.14
+                        ? (st.avoidSide || 1)
+                        : (proctorYaw > 0 ? -1 : 1);
+                    const avoidYaw = awaySign * (0.10 + 0.16 * (st.avoidBias === undefined ? 0.5 : st.avoidBias));
+                    const tremble = Math.sin(this.elapsedTotal * 8.6 + st.animOffset) * 0.012 * duck;
+                    // three.js +x 회전은 얼굴을 드는 방향이므로, 숙이려면 음수로 내립니다.
+                    pose.headX = pose.headX * (1 - duck) - 0.48 * duck + tremble;
+                    pose.headY = pose.headY * (1 - duck * 0.8) + avoidYaw * duck * 0.8;
+                    pose.headZ = pose.headZ * (1 - duck) + (st.avoidSide || 1) * 0.055 * duck;
+                    pose.bodyX -= 0.15 * duck;                 // 상체도 앞으로 숙연
+                    pose.bodyLift = (pose.bodyLift || 0) - 0.015 * duck;
+                    // 시험지에 코를 박은 채 필기하는 척
+                    if (duck > 0.45 && st.aiState !== 'WRITING' && st.aiState !== 'ERASING' && st.aiState !== 'PAGE_TURN') {
+                        this.setStudentState(st, 'WRITING', 2.4 + Math.random() * 1.6);
+                    }
                 }
 
                 if (st.aiState === 'WRITING' && dist < nearestWritingDist) nearestWritingDist = dist;
@@ -3754,12 +3884,15 @@
                 st.headGroup.rotation.y += (pose.headY - st.headGroup.rotation.y) * hk;
                 st.headGroup.rotation.z += (pose.headZ - st.headGroup.rotation.z) * hk;
 
-                // 표정 변형 (째려보기 / 인상 쓰기)
-                this.applyExpression(st, st.faceAnnoy);
+                // 표정 변형 (째려보기 / 찔린 표정 / 눈깜박임)
+                this.applyExpression(st, st.faceAnnoy, duck, blink);
 
                 st.bodyRotX += (targetLean - st.bodyRotX) * Math.min(1, dt * 5);
                 st.bodyGroup.rotation.x = st.bodyRotX;
-                st.bodyGroup.position.y = BODY_ORIGIN.y + (pose.bodyLift || 0);
+                // 호흡으로 어깨가 아주 미세하게 오르내립니다
+                const breath = Math.sin(this.elapsedTotal * 1.55 + st.breathPhase) * 0.0045;
+                st.bodyGroup.position.y = BODY_ORIGIN.y + (pose.bodyLift || 0) + breath;
+                st.headGroup.position.y += ((0.645 - 0.020 * duck) - st.headGroup.position.y) * Math.min(1, dt * 8);
 
                 const paperK = Math.min(1, dt * 9);
                 st.paperTop.rotation.x += ((-Math.PI / 2 + pose.paperRot) - st.paperTop.rotation.x) * paperK;
